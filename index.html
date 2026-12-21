@@ -435,14 +435,23 @@ section:last-of-type {
 
 .copy-mini {
   min-height: 36px;
+  min-width: 56px;
+  flex-shrink: 0;
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid var(--hairline);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--accent);
   font-family: 'Pretendard', sans-serif;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.copy-mini:active {
+  transform: scale(0.96);
+  background: var(--surface-elevated);
 }
 
 .copy-mini:disabled {
@@ -822,7 +831,7 @@ section:last-of-type {
 
   <section>
     <h2 class="section-title">마음 전하실 곳</h2>
-    <p class="account-note">축하의 마음을 전하실 수 있도록 마련했습니다.<br><span style="font-size:12.5px;">계좌번호를 길게 누르시면 복사할 수 있어요.</span></p>
+    <p class="account-note" style="line-height:1.85;margin-bottom:22px;">멀리서도 축하의 마음을<br>전하고 싶으신 분들을 위해<br>계좌번호를 안내드립니다.<br><br>소중한 축하를 보내주셔서 감사드리며,<br>따뜻한 마음에 깊이 감사드립니다.</p>
 
     <div class="accordion" id="acc-groom">
       <button type="button" class="accordion-btn" onclick="toggleAcc('acc-groom')">
@@ -835,18 +844,21 @@ section:last-of-type {
             <div class="account-holder">신랑 고원기</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">국민은행 939302-00-120433</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('국민은행 939302-00-120433')">복사</button>
         </div>
         <div class="account-row">
           <div class="account-info">
             <div class="account-holder">아버지 고성호</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">대구은행 508-13-8892690</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('대구은행 508-13-8892690')">복사</button>
         </div>
         <div class="account-row">
           <div class="account-info">
             <div class="account-holder">어머니 최성심</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">우체국 100495-02-392094</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('우체국 100495-02-392094')">복사</button>
         </div>
       </div>
     </div>
@@ -862,18 +874,21 @@ section:last-of-type {
             <div class="account-holder">신부 윤가은</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">신한은행 110-450-137369</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('신한은행 110-450-137369')">복사</button>
         </div>
         <div class="account-row">
           <div class="account-info">
             <div class="account-holder">아버지 윤진열</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">농협 356-1180-9165-93</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('농협 356-1180-9165-93')">복사</button>
         </div>
         <div class="account-row">
           <div class="account-info">
             <div class="account-holder">어머니 주미경</div>
             <div class="account-num" style="user-select:text;-webkit-user-select:text;">신한은행 110-107-847056</div>
           </div>
+          <button type="button" class="copy-mini" onclick="copyText('신한은행 110-107-847056')">복사</button>
         </div>
       </div>
     </div>
@@ -977,6 +992,47 @@ section:last-of-type {
 
 function toggleAcc(id) {
   document.getElementById(id).classList.toggle('open');
+}
+
+function copyText(text) {
+  var toast = document.getElementById('toast');
+  var msg = '계좌번호가 복사되었어요';
+  function showToast(m) {
+    toast.textContent = m;
+    toast.classList.add('show');
+    clearTimeout(toast._toastTimer);
+    toast._toastTimer = setTimeout(function() {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+  function legacyCopy() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    showToast(ok ? msg : '복사에 실패했어요. 길게 눌러 복사해 주세요.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast(msg);
+    }, legacyCopy);
+  } else {
+    legacyCopy();
+  }
 }
 </script>
 </body>
