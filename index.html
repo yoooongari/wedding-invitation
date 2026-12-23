@@ -586,9 +586,176 @@ section:last-of-type {
   gap: 20px;
   align-items: center;
 }
+
+/* ---------- Intro splash cover (option 2: full-screen photo) ---------- */
+html.intro-lock, body.intro-lock { overflow: hidden; }
+
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 9999;
+  overflow: hidden;
+  background: #241f18;
+  opacity: 1;
+  transition: opacity 0.9s ease;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.intro-splash.intro-dismissing { opacity: 0; }
+.intro-splash.intro-done { visibility: hidden; pointer-events: none; }
+
+.intro-splash-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+  transform: scale(1);
+  animation: introPhotoDrift 6s ease-out forwards;
+  will-change: transform;
+}
+.intro-splash-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(28,24,18,0.42) 0%, rgba(28,24,18,0.18) 34%, rgba(28,24,18,0.04) 60%, rgba(28,24,18,0.18) 100%);
+}
+.intro-splash-text {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  padding: 0 20px;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 1px 12px rgba(0,0,0,0.28);
+  opacity: 0;
+  animation: introTextIn 0.6s ease 0.05s forwards;
+  pointer-events: none;
+}
+.intro-line-en {
+  font-family: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(18px, 4.9vw, 24px);
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  color: #ffffff;
+}
+.intro-divider {
+  display: block;
+  width: 82px;
+  height: 1px;
+  margin: 8px auto;
+  background: rgba(255,255,255,0.7);
+}
+.intro-names {
+  font-family: 'Hahmlet', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(14.5px, 4vw, 18px);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: #ffffff;
+}
+.intro-date {
+  margin-top: 4px;
+  font-family: 'Bodoni Moda', 'Hahmlet', serif;
+  font-weight: 400;
+  font-size: clamp(10.5px, 2.8vw, 13px);
+  line-height: 1.2;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: rgba(255,255,255,0.96);
+}
+@keyframes introTextIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes introPhotoDrift { from { transform: scale(1); } to { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro-splash { transition: none; }
+  .intro-splash-photo { animation: none; transform: none; }
+  .intro-splash-text { animation: none; opacity: 1; }
+}
 </style>
 </head>
 <body>
+<div class="intro-splash" id="intro-splash" aria-hidden="true">
+  <img class="intro-splash-photo" src="cover.jpg" alt="" decoding="async" fetchpriority="high">
+  <div class="intro-splash-scrim"></div>
+  <div class="intro-splash-text">
+    <p class="intro-line-en">We are getting married</p>
+    <span class="intro-divider"></span>
+    <p class="intro-names">고원기 · 윤가은</p>
+    <p class="intro-date">2027. 04. 11</p>
+  </div>
+</div>
+<noscript><style>.intro-splash{display:none!important}html.intro-lock,body.intro-lock{overflow:visible!important}</style></noscript>
+<script>
+(function() {
+  var splash = document.getElementById('intro-splash');
+  var root = document.documentElement;
+  var body = document.body;
+  if (!splash) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dismissed = false;
+  var hidden = false;
+
+  root.classList.add('intro-lock');
+  body.classList.add('intro-lock');
+
+  function unlock() {
+    root.classList.remove('intro-lock');
+    body.classList.remove('intro-lock');
+  }
+  function finishHide() {
+    if (hidden) return;
+    hidden = true;
+    splash.classList.add('intro-done');
+    unlock();
+    if (splash.parentNode) splash.parentNode.removeChild(splash);
+  }
+  function dismiss() {
+    if (dismissed) return;
+    dismissed = true;
+    clearTimeout(autoTimer);
+    splash.classList.add('intro-dismissing');
+    var ended = false;
+    function onEnd(e) {
+      if (e.target !== splash || e.propertyName !== 'opacity') return;
+      if (ended) return;
+      ended = true;
+      finishHide();
+    }
+    splash.addEventListener('transitionend', onEnd);
+    setTimeout(function() {
+      if (!ended) { ended = true; finishHide(); }
+    }, reduced ? 60 : 1100);
+  }
+
+  var autoTimer = setTimeout(dismiss, 1800);
+  splash.addEventListener('click', dismiss);
+  splash.addEventListener('touchstart', dismiss, { passive: true });
+  splash.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') dismiss();
+  });
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted && dismissed) finishHide();
+  });
+
+  /* Safety net: even if the auto timer is throttled or skipped, never leave the page locked or covered. */
+  setTimeout(function() {
+    if (!dismissed) { dismissed = true; finishHide(); }
+    else { finishHide(); }
+  }, reduced ? 3000 : 5000);
+})();
+</script>
+
 <main class="page">
 
   <header class="hero">
