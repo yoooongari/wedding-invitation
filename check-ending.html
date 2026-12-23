@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>390x844 ending epilogue capture</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #222; overflow: hidden; }
+  #frame { display: block; width: 390px; height: 844px; border: 0; background: #F5F2EB; }
+  #status { position: absolute; left: 400px; top: 0; margin: 0; color: #fff; font: 12px monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<iframe id="frame" src="./?v=12"></iframe>
+<pre id="status"></pre>
+<script>
+var frame = document.getElementById('frame');
+var status = document.getElementById('status');
+frame.addEventListener('load', function () {
+  var w = frame.contentWindow, d = w.document;
+  setTimeout(function () {
+    var splash = d.getElementById('intro-splash');
+    if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    d.documentElement.classList.remove('intro-lock');
+    d.body.classList.remove('intro-lock');
+    var img = d.querySelector('.epilogue-img');
+    if (img) img.loading = 'eager';
+    w.scrollTo(0, d.documentElement.scrollHeight);
+    var ready = d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve();
+    ready.then(function () {
+      setTimeout(function () {
+        w.scrollTo(0, d.documentElement.scrollHeight);
+        setTimeout(function () {
+          w.scrollTo(0, d.documentElement.scrollHeight);
+          var r = img ? img.getBoundingClientRect() : null;
+          status.textContent = JSON.stringify({
+            scrollY: Math.round(w.scrollY),
+            innerH: w.innerHeight,
+            docH: d.documentElement.scrollHeight,
+            fonts: d.fonts ? d.fonts.status : null,
+            img: img ? { complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left) } : null
+          }, null, 0);
+        }, 500);
+      }, 900);
+    });
+  }, 4200);
+});
+</script>
+</body>
+</html>

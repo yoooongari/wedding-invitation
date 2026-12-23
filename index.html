@@ -469,6 +469,33 @@ section:last-of-type {
   color: var(--ink-muted);
 }
 
+/* Yooni ending epilogue */
+.epilogue {
+  padding: 28px 0 12px;
+  text-align: center;
+}
+
+.epilogue-rule {
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin: 0 auto 24px;
+  background: var(--hairline);
+}
+
+.epilogue-img {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 16px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%), linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%), linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -1065,6 +1092,11 @@ html.intro-lock, body.intro-lock { overflow: hidden; }
       </div>
     </div>
   </section>
+
+  <div class="epilogue">
+    <span class="epilogue-rule" aria-hidden="true"></span>
+    <img class="epilogue-img" src="ending-yooni.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="참석해 주셔서 감사합니다 - 엄마 아빠 결혼식에서 만나요 · 윤이 올림">
+  </div>
 
   <footer class="footer">
     고원기 ♥ 윤가은 · 2027. 04. 11
