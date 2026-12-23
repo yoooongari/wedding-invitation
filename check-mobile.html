@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>390x844 verification frame</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #222; }
+  #frame { display: block; width: 390px; height: 844px; border: 0; background: #fff; }
+  #bar { position: fixed; left: 420px; top: 20px; font: 14px/1.5 sans-serif; color: #eee; }
+  #bar button { font: inherit; padding: 8px 14px; }
+</style>
+</head>
+<body>
+<iframe id="frame" src="./?v=8"></iframe>
+<div id="bar">
+  <button type="button" id="reload">Reload 390x844 frame</button>
+</div>
+<script>
+  document.getElementById('reload').addEventListener('click', function () {
+    document.getElementById('frame').src = './index.html?r=' + Date.now();
+  });
+</script>
+</body>
+</html>
